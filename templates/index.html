@@ -1,0 +1,1651 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Enterprise-style AI test case generation dashboard: paste a requirement, get a structured, reviewed-ready test matrix.">
+    <title>TestGen AI &middot; AI-Based Test Case Generator</title>
+
+    <!-- Inter typeface + Bootstrap 5 + Icons (CDN) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           Theme tokens — dark slate (default) + light override
+           ========================================================= */
+        :root {
+            --tcg-bg: #070b14;
+            --tcg-nav: rgba(8, 13, 24, .82);
+            --tcg-card: #0e1524;
+            --tcg-card-2: #111a2d;
+            --tcg-field: #0b1120;
+            --tcg-chip: rgba(148, 163, 184, .08);
+            --tcg-border: rgba(148, 163, 184, .14);
+            --tcg-border-strong: rgba(148, 163, 184, .28);
+            --tcg-text: #e7eef9;
+            --tcg-muted: #8fa1b8;
+            --tcg-accent: #4f8cff;
+            --tcg-cyan: #22d3ee;
+            --tcg-emerald: #34d399;
+            --tcg-rose: #fb7185;
+            --tcg-violet: #a78bfa;
+            --tcg-amber: #fbbf24;
+            --tcg-glow: rgba(79, 140, 255, .38);
+            --tcg-track: rgba(148, 163, 184, .12);
+            --tcg-shadow: 0 24px 60px -32px rgba(2, 6, 23, .85);
+            --tcg-body-glow: radial-gradient(1100px 480px at 50% -8%, rgba(79, 140, 255, .16), transparent 62%);
+        }
+
+        html[data-bs-theme="light"] {
+            --tcg-bg: #eef2f9;
+            --tcg-nav: rgba(255, 255, 255, .85);
+            --tcg-card: #ffffff;
+            --tcg-card-2: #f4f7fc;
+            --tcg-field: #f8fafc;
+            --tcg-chip: rgba(15, 23, 42, .05);
+            --tcg-border: rgba(15, 23, 42, .10);
+            --tcg-border-strong: rgba(15, 23, 42, .18);
+            --tcg-text: #101828;
+            --tcg-muted: #5b6b7f;
+            --tcg-accent: #2563eb;
+            --tcg-cyan: #0891b2;
+            --tcg-emerald: #059669;
+            --tcg-rose: #e11d48;
+            --tcg-violet: #7c3aed;
+            --tcg-amber: #b45309;
+            --tcg-glow: rgba(37, 99, 235, .28);
+            --tcg-track: rgba(15, 23, 42, .08);
+            --tcg-shadow: 0 20px 45px -28px rgba(15, 23, 42, .30);
+            --tcg-body-glow: radial-gradient(1100px 480px at 50% -8%, rgba(37, 99, 235, .10), transparent 62%);
+        }
+
+        /* =========================================================
+           Base
+           ========================================================= */
+        body {
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--tcg-bg);
+            background-image: var(--tcg-body-glow);
+            background-repeat: no-repeat;
+            color: var(--tcg-text);
+            letter-spacing: -.011em;
+        }
+
+        ::selection { background: rgba(79, 140, 255, .35); }
+
+        .tcg-card {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, .025), rgba(255, 255, 255, 0) 42%),
+                var(--tcg-card);
+            border: 1px solid var(--tcg-border);
+            border-radius: 16px;
+            box-shadow: var(--tcg-shadow);
+        }
+
+        .text-muted-tcg { color: var(--tcg-muted) !important; }
+
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--tcg-border-strong); border-radius: 999px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        /* =========================================================
+           Navbar + hero
+           ========================================================= */
+        .tcg-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--tcg-nav);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--tcg-border);
+        }
+
+        .brand-tile {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 1.15rem;
+            background: linear-gradient(135deg, var(--tcg-accent), var(--tcg-cyan));
+            box-shadow: 0 10px 24px -10px var(--tcg-glow);
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--tcg-border-strong);
+            color: var(--tcg-muted);
+            background: transparent;
+            transition: color .18s ease, border-color .18s ease, transform .18s ease;
+        }
+
+        .theme-btn:hover { color: var(--tcg-text); border-color: var(--tcg-accent); transform: translateY(-1px); }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            border: 1px solid var(--tcg-border-strong);
+            background: var(--tcg-card);
+            border-radius: 999px;
+            padding: .45rem 1rem;
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--tcg-text);
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--tcg-emerald);
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, .18);
+            animation: dotPulse 2.4s ease-in-out infinite;
+            flex: 0 0 auto;
+        }
+
+        .status-pill.state-busy .status-dot,
+        .status-pill.state-offline .status-dot {
+            background: var(--tcg-amber);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, .18);
+        }
+
+        .status-pill.state-error .status-dot {
+            background: var(--tcg-rose);
+            box-shadow: 0 0 0 3px rgba(251, 113, 133, .2);
+            animation: none;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .55; transform: scale(.82); }
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            border: 1px solid var(--tcg-border-strong);
+            background: var(--tcg-chip);
+            color: var(--tcg-muted);
+            border-radius: 999px;
+            padding: .32rem .85rem;
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .04em;
+        }
+
+        .hero-title {
+            font-size: clamp(1.9rem, 3.4vw, 2.65rem);
+            font-weight: 800;
+            letter-spacing: -.035em;
+            background: linear-gradient(92deg, var(--tcg-text) 20%, rgba(127, 176, 255, .88));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        html[data-bs-theme="light"] .hero-title {
+            background: linear-gradient(92deg, #101828 20%, rgba(37, 99, 235, .85));
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        /* =========================================================
+           Input panel
+           ========================================================= */
+        .tcg-textarea {
+            background: var(--tcg-field);
+            border: 1px solid var(--tcg-border-strong);
+            border-radius: 14px;
+            color: var(--tcg-text);
+            padding: 1rem 1.1rem;
+            line-height: 1.6;
+            min-height: 178px;
+            max-height: 330px;
+            resize: none;
+            overflow-y: auto;
+            transition: border-color .18s ease, box-shadow .18s ease;
+        }
+
+        .tcg-textarea:focus {
+            background: var(--tcg-field);
+            color: var(--tcg-text);
+            border-color: var(--tcg-accent);
+            box-shadow: 0 0 0 4px rgba(79, 140, 255, .16);
+        }
+
+        .tcg-textarea::placeholder { color: var(--tcg-muted); }
+
+        .sample-chip {
+            border: 1px solid var(--tcg-border-strong);
+            background: var(--tcg-chip);
+            color: var(--tcg-muted);
+            border-radius: 999px;
+            padding: .34rem .9rem;
+            font-size: .8rem;
+            font-weight: 600;
+            transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
+        }
+
+        .sample-chip:hover {
+            color: var(--tcg-accent);
+            border-color: rgba(79, 140, 255, .5);
+            background: rgba(79, 140, 255, .08);
+            transform: translateY(-1px);
+        }
+
+        .btn-tcg-primary {
+            border: 0;
+            border-radius: 12px;
+            font-weight: 700;
+            color: #06122a;
+            background: linear-gradient(135deg, var(--tcg-accent), var(--tcg-cyan));
+            box-shadow: 0 14px 30px -12px var(--tcg-glow);
+            padding: .6rem 1.4rem;
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+
+        .btn-tcg-primary:hover {
+            color: #06122a;
+            transform: translateY(-1px);
+            box-shadow: 0 18px 38px -12px var(--tcg-glow);
+            filter: brightness(1.07);
+        }
+
+        .btn-tcg-primary:active { transform: translateY(0); }
+        .btn-tcg-primary:disabled { opacity: .65; transform: none; box-shadow: none; }
+
+        .btn-ghost {
+            border: 1px solid var(--tcg-border-strong);
+            border-radius: 12px;
+            color: var(--tcg-muted);
+            background: transparent;
+            font-weight: 600;
+            transition: color .18s ease, border-color .18s ease, transform .18s ease;
+        }
+
+        .btn-ghost:hover { color: var(--tcg-text); border-color: var(--tcg-border-strong); transform: translateY(-1px); }
+
+        /* =========================================================
+           Action toolbar buttons
+           ========================================================= */
+        .btn-tool {
+            border-radius: 12px;
+            border: 1px solid var(--tcg-border-strong);
+            background: transparent;
+            color: var(--tcg-text);
+            font-weight: 600;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+        }
+
+        .btn-tool:disabled { opacity: .45; pointer-events: none; }
+
+        .btn-tool-csv { color: var(--tcg-emerald); }
+        .btn-tool-csv:hover:not(:disabled) {
+            border-color: rgba(52, 211, 153, .55);
+            background: rgba(52, 211, 153, .08);
+            box-shadow: 0 10px 26px -12px rgba(52, 211, 153, .5);
+            transform: translateY(-1px);
+        }
+
+        .btn-tool-json { color: var(--tcg-accent); }
+        .btn-tool-json:hover:not(:disabled) {
+            border-color: rgba(79, 140, 255, .55);
+            background: rgba(79, 140, 255, .08);
+            box-shadow: 0 10px 26px -12px var(--tcg-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-tool-copy { color: var(--tcg-violet); }
+        .btn-tool-copy:hover:not(:disabled) {
+            border-color: rgba(167, 139, 250, .55);
+            background: rgba(167, 139, 250, .08);
+            box-shadow: 0 10px 26px -12px rgba(167, 139, 250, .5);
+            transform: translateY(-1px);
+        }
+        /* =========================================================
+           Loader: multi-step progress
+           ========================================================= */
+        .loader-panel {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2.6rem 1.2rem;
+            text-align: center;
+        }
+
+        .tcg-progress {
+            height: 8px;
+            border-radius: 999px;
+            background: var(--tcg-track);
+            max-width: 460px;
+            margin: 0 auto 2rem;
+        }
+
+        .tcg-progress .progress-bar {
+            background: linear-gradient(90deg, var(--tcg-accent), var(--tcg-cyan));
+            border-radius: 999px;
+            transition: width .5s ease;
+        }
+
+        .load-steps { position: relative; }
+
+        .load-steps::before {
+            content: "";
+            position: absolute;
+            top: 21px;
+            left: 12%;
+            right: 12%;
+            height: 2px;
+            background: var(--tcg-border-strong);
+        }
+
+        .load-step { position: relative; }
+
+        .step-dot {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            margin: 0 auto;
+            display: grid;
+            place-items: center;
+            position: relative;
+            z-index: 1;
+            background: var(--tcg-card-2);
+            border: 1px solid var(--tcg-border-strong);
+            color: var(--tcg-muted);
+            transition: background .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease;
+        }
+
+        .step-label {
+            margin-top: .6rem;
+            font-size: .74rem;
+            font-weight: 600;
+            color: var(--tcg-muted);
+            transition: color .25s ease;
+        }
+
+        .load-step.is-active .step-dot {
+            color: var(--tcg-accent);
+            border-color: rgba(79, 140, 255, .6);
+            box-shadow: 0 0 0 5px rgba(79, 140, 255, .14);
+            animation: stepPulse 1.4s ease-in-out infinite;
+        }
+
+        .load-step.is-active .step-label { color: var(--tcg-accent); }
+
+        .load-step.is-done .step-dot {
+            color: #05131f;
+            background: linear-gradient(135deg, var(--tcg-emerald), var(--tcg-cyan));
+            border-color: transparent;
+        }
+
+        .load-step.is-done .step-label { color: var(--tcg-emerald); }
+
+        @keyframes stepPulse {
+            0%, 100% { box-shadow: 0 0 0 5px rgba(79, 140, 255, .14); }
+            50% { box-shadow: 0 0 0 10px rgba(79, 140, 255, .05); }
+        }
+
+        .loader-status {
+            margin-top: 1.4rem;
+            font-size: .88rem;
+            color: var(--tcg-muted);
+        }
+
+        /* =========================================================
+           Metric cards
+           ========================================================= */
+        .metric-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 1px solid var(--tcg-border);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0) 45%),
+                var(--tcg-card);
+            box-shadow: var(--tcg-shadow);
+            padding: 1.2rem 1.3rem;
+            height: 100%;
+        }
+
+        .metric-card::after {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: var(--metric-top, linear-gradient(90deg, var(--tcg-accent), var(--tcg-cyan)));
+        }
+
+        .metric-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+            flex: 0 0 auto;
+        }
+
+        .icon-total  { background: rgba(79, 140, 255, .14);  color: var(--tcg-accent);  --metric-top: linear-gradient(90deg, var(--tcg-accent), var(--tcg-cyan)); }
+        .icon-balance{ background: rgba(52, 211, 153, .13);  color: var(--tcg-emerald); --metric-top: linear-gradient(90deg, var(--tcg-emerald), var(--tcg-cyan)); }
+        .icon-time   { background: rgba(251, 191, 36, .15);  color: var(--tcg-amber);   --metric-top: linear-gradient(90deg, var(--tcg-amber), var(--tcg-rose)); }
+
+        .metric-label {
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+            color: var(--tcg-muted);
+        }
+
+        .metric-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.1;
+        }
+
+        .metric-sub { font-size: .8rem; color: var(--tcg-muted); line-height: 1.45; }
+
+        .metric-bar {
+            height: 9px;
+            border-radius: 999px;
+            background: var(--tcg-track);
+            overflow: hidden;
+        }
+
+        .metric-bar > span {
+            display: block;
+            height: 100%;
+            width: 0%;
+            border-radius: inherit;
+            transition: width .7s ease;
+        }
+
+        .bar-positive { background: linear-gradient(90deg, var(--tcg-emerald), var(--tcg-cyan)); }
+        .bar-negative { background: linear-gradient(90deg, var(--tcg-rose), var(--tcg-amber)); }
+
+        /* =========================================================
+           Test case matrix table
+           ========================================================= */
+        .matrix-wrap { max-height: 640px; overflow: auto; border-radius: 12px; }
+
+        .matrix-table { border-collapse: separate; border-spacing: 0; margin: 0; }
+
+        .matrix-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: var(--tcg-card-2);
+            color: var(--tcg-muted);
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            border-top: 0;
+            border-bottom: 1px solid var(--tcg-border-strong);
+            padding: .8rem 1rem;
+        }
+
+        .matrix-table tbody td {
+            border-bottom: 1px solid var(--tcg-border);
+            border-top: 0;
+            padding: .85rem 1rem;
+            vertical-align: top;
+            font-size: .885rem;
+        }
+
+        .matrix-table tbody tr {
+            cursor: pointer;
+            transition: background .16s ease;
+        }
+
+        .matrix-table tbody tr:hover { background: rgba(79, 140, 255, .05); }
+        html[data-bs-theme="light"] .matrix-table tbody tr:hover { background: rgba(37, 99, 235, .045); }
+
+        .matrix-table tbody tr.is-open { background: rgba(79, 140, 255, .08); }
+        html[data-bs-theme="light"] .matrix-table tbody tr.is-open { background: rgba(37, 99, 235, .06); }
+
+        .cell-clamp {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .case-id { font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            padding: .38em .95em;
+            font-size: .775rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .type-badge::before {
+            content: "";
+            width: .5em;
+            height: .5em;
+            border-radius: 50%;
+            background: currentColor;
+            flex: 0 0 auto;
+        }
+
+        .type-badge-positive { color: var(--tcg-emerald); background: rgba(52, 211, 153, .10); border-color: rgba(52, 211, 153, .32); }
+        .type-badge-negative { color: var(--tcg-rose); background: rgba(251, 113, 133, .10); border-color: rgba(251, 113, 133, .32); }
+        .type-badge-boundary { color: var(--tcg-violet); background: rgba(167, 139, 250, .10); border-color: rgba(167, 139, 250, .32); }
+        .type-badge-neutral { color: var(--tcg-muted); background: var(--tcg-chip); border-color: var(--tcg-border-strong); }
+
+        .chev { transition: transform .2s ease; color: var(--tcg-muted); }
+        tr.is-open .chev { transform: rotate(180deg); }
+
+        .detail-pane {
+            background: var(--tcg-field);
+            border: 1px solid var(--tcg-border);
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
+        }
+
+        .detail-pane h6 {
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--tcg-muted);
+            margin-bottom: .5rem;
+        }
+
+        .steps-list { margin: 0; padding-left: 1.2rem; font-size: .87rem; }
+        .steps-list li { margin-bottom: .3rem; }
+
+        /* =========================================================
+           Meta chips, alerts, history, footer
+           ========================================================= */
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            border: 1px solid var(--tcg-border);
+            background: var(--tcg-chip);
+            color: var(--tcg-muted);
+            border-radius: 999px;
+            padding: .3rem .8rem;
+            font-size: .76rem;
+            font-weight: 600;
+        }
+
+        .tcg-alert {
+            border-radius: 12px;
+            border: 1px solid var(--tcg-border-strong);
+            background: var(--tcg-card-2);
+            color: var(--tcg-text);
+        }
+
+        .history-item {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: .6rem;
+            padding: .85rem 1.05rem;
+            border-bottom: 1px solid var(--tcg-border);
+            transition: background .16s ease;
+        }
+
+        .history-item:last-child { border-bottom: 0; }
+        .history-item:hover { background: rgba(79, 140, 255, .05); }
+
+        footer {
+            border-top: 1px solid var(--tcg-border);
+            background: var(--tcg-nav);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Row appear animation */
+        @keyframes rowIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        tbody.animate-in tr { animation: rowIn .28s ease both; }
+        tbody.animate-in tr:nth-child(2) { animation-delay: .03s; }
+        tbody.animate-in tr:nth-child(3) { animation-delay: .06s; }
+        tbody.animate-in tr:nth-child(4) { animation-delay: .09s; }
+        tbody.animate-in tr:nth-child(5) { animation-delay: .12s; }
+
+        /* History controls: spinning icons while busy + confirm flash */
+        @keyframes tcgSpin { to { transform: rotate(360deg); } }
+
+        #refreshBtn.loading i,
+        #clearHistoryBtn.loading i {
+            animation: tcgSpin .8s linear infinite;
+        }
+
+        #refreshBtn:disabled,
+        #clearHistoryBtn:disabled {
+            opacity: .5;
+            pointer-events: none;
+        }
+
+        .btn-clear {
+            color: var(--tcg-rose);
+        }
+
+        .btn-clear:hover:not(:disabled) {
+            color: var(--tcg-rose);
+            border-color: rgba(251, 113, 133, .5);
+            background: rgba(251, 113, 133, .08);
+            box-shadow: 0 0 0 .18rem rgba(251, 113, 133, .12);
+        }
+
+        .meta-chip {
+            transition: color .35s ease, border-color .35s ease;
+        }
+
+        .meta-chip.chip-flash {
+            color: var(--tcg-emerald);
+            border-color: rgba(52, 211, 153, .45);
+        }
+    </style>
+</head>
+<body class="pb-5">
+
+    <!-- ======================= Top navigation ======================= -->
+    <nav class="tcg-navbar py-2">
+        <div class="container py-1 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <span class="brand-tile"><i class="bi bi-cpu"></i></span>
+                <div class="lh-sm">
+                    <div class="fw-bold" style="letter-spacing:-.02em;">TestGen&nbsp;AI</div>
+                    <div style="font-size:.74rem; color: var(--tcg-muted);">AI-Based Test Case Generator</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 ms-auto order-md-last">
+                <span id="enginePill" class="status-pill state-ready" role="status">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="engineLabel">AI Engine: Ready</span>
+                </span>
+                <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+                    <i class="bi bi-sun"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ======================= Hero + input ======================= -->
+    <main class="container my-4">
+        <div class="text-center mb-4">
+            <span class="hero-eyebrow"><i class="bi bi-stars"></i> Case Study &middot; Software Testing</span>
+            <h1 class="hero-title mt-3 mb-2">Turn requirements into a test-ready&nbsp;matrix</h1>
+            <p class="mx-auto mb-3" style="max-width: 640px; color: var(--tcg-muted); font-size: .95rem;">
+                Paste a user story, SRS section, or acceptance criteria. The engine drafts positive,
+                negative, and boundary cases in seconds &mdash; you stay in control of the review.
+            </p>
+        </div>
+
+        <!-- Requirement input panel -->
+        <div class="tcg-card mx-auto" style="max-width: 860px;">
+            <div class="p-4 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <span class="metric-label"><i class="bi bi-input-text me-1"></i>Requirement Input</span>
+                    <span id="charCount" class="meta-chip">0 / 12,000</span>
+                </div>
+                <form id="generate-form" novalidate>
+                    <textarea id="requirement" class="tcg-textarea w-100" maxlength="12000"
+                        placeholder="As a registered user, I want to log in with my email and password so that I can access my account.&#10;&#10;Acceptance Criteria:&#10;1. Password must be at least 8 characters.&#10;2. The account locks after 5 failed attempts."></textarea>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-3">
+                        <span class="d-inline-flex align-items-center gap-1 me-1"
+                            style="font-size:.78rem; color: var(--tcg-muted); font-weight:600;">
+                            <i class="bi bi-lightning-charge"></i> Load sample:
+                        </span>
+                        <button type="button" class="sample-chip" data-example="login">Login + lockout</button>
+                        <button type="button" class="sample-chip" data-example="registration">Registration policy</button>
+                        <button type="button" class="sample-chip" data-example="upload">File upload limits</button>
+                        <button type="button" class="sample-chip" data-example="payment">Checkout limits</button>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 pt-2" style="border-top: 1px solid var(--tcg-border);">
+                        <button id="generateBtn" type="submit" class="btn btn-tcg-primary">
+                            <span id="generateSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                            <i id="generateIcon" class="bi bi-magic me-1"></i>
+                            <span id="generateLabel">Generate Test Cases</span>
+                        </button>
+                        <button id="clearBtn" type="button" class="btn btn-ghost">
+                            <i class="bi bi-eraser me-1"></i>Clear
+                        </button>
+                        <span class="ms-auto d-none d-md-inline-flex align-items-center gap-1"
+                            style="font-size:.76rem; color: var(--tcg-muted);">
+                            <i class="bi bi-shield-check"></i> Draft output &middot; human review required
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- ==================================================
+             Results: metrics row + test case matrix + history
+             ================================================== -->
+        <section id="results-section" class="mt-5">
+            <div id="alertArea"></div>
+
+            <!-- Metrics summary (3-column stats row) -->
+            <div class="row row-cols-1 row-cols-md-3 g-3 mb-3" id="metricsRow">
+                <div class="col" aria-live="polite">
+                    <div class="metric-card">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div class="metric-label">Total Test Cases</div>
+                                <div id="metricTotal" class="metric-value mt-1">0</div>
+                                <div id="metricTotalSub" class="metric-sub mt-1">Generate a suite to populate.</div>
+                            </div>
+                            <span class="metric-icon icon-total"><i class="bi bi-list-check"></i></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="metric-card">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <div>
+                                <div class="metric-label">Positive vs Negative</div>
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <span id="metricPos" class="metric-value mt-1" style="color: var(--tcg-emerald);">0</span>
+                                    <span style="color: var(--tcg-muted); font-weight: 700;">/</span>
+                                    <span id="metricNeg" class="metric-value mt-1" style="color: var(--tcg-rose);">0</span>
+                                </div>
+                                <div id="metricBoundaryNote" class="metric-sub mt-1">0 boundary cases included.</div>
+                            </div>
+                            <span class="metric-icon icon-balance"><i class="bi bi-arrow-left-right"></i></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1" style="font-size:.74rem; font-weight:600;">
+                            <span style="color: var(--tcg-emerald);">Positive</span>
+                            <span style="color: var(--tcg-rose);">Negative</span>
+                        </div>
+                        <div class="metric-bar mb-2"><span id="barPos" class="bar-positive"></span></div>
+                        <div class="metric-bar"><span id="barNeg" class="bar-negative"></span></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="metric-card">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div class="metric-label">Estimated Time Saved</div>
+                                <div id="metricSaved" class="metric-value mt-1">&mdash;</div>
+                                <div id="metricSavedSub" class="metric-sub mt-1">
+                                    Assumes 6 manual minutes per case (configurable).
+                                </div>
+                            </div>
+                            <span class="metric-icon icon-time"><i class="bi bi-lightning-charge-fill"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Run meta chips -->
+            <div id="resultMeta" class="d-flex flex-wrap gap-2 mb-3 d-none"></div>
+
+            <!-- Matrix card with action toolbar -->
+            <div class="tcg-card">
+                <div class="card-header-tcg d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3"
+                    style="border-bottom: 1px solid var(--tcg-border);">
+                    <div>
+                        <div class="fw-bold" style="letter-spacing:-.01em;">
+                            <i class="bi bi-table me-2" style="color: var(--tcg-accent);"></i>Test Case Matrix
+                        </div>
+                        <div style="font-size:.76rem; color: var(--tcg-muted);">
+                            Click any row to expand steps and pre-requisites.
+                        </div>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Suite actions">
+                        <button id="copyBtn" type="button" class="btn btn-tool btn-tool-copy" disabled>
+                            <i id="copyIcon" class="bi bi-clipboard me-1"></i>
+                            <span id="copyLabel">Copy Suite</span>
+                        </button>
+                        <a id="exportCsvBtn" class="btn btn-tool btn-tool-csv disabled" href="#">
+                            <i class="bi bi-filetype-csv me-1"></i>Export CSV
+                        </a>
+                        <a id="exportJsonBtn" class="btn btn-tool btn-tool-json disabled" href="#">
+                            <i class="bi bi-filetype-json me-1"></i>Export JSON
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-body-tcg px-4 py-3">
+                    <!-- Multi-step loading state -->
+                    <div id="loadingBlock" class="loader-panel d-none" aria-live="polite">
+                        <div class="tcg-progress progress">
+                            <div id="loaderBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                                role="progressbar" style="width: 8%;"></div>
+                        </div>
+                        <div class="load-steps row row-cols-2 row-cols-md-4 g-3 mb-1">
+                            <div class="col load-step" data-step="0">
+                                <div class="step-dot"><i class="bi bi-file-earmark-text"></i></div>
+                                <div class="step-label">Parsing user stories</div>
+                            </div>
+                            <div class="col load-step" data-step="1">
+                                <div class="step-dot"><i class="bi bi-diagram-3"></i></div>
+                                <div class="step-label">Identifying scenarios</div>
+                            </div>
+                            <div class="col load-step" data-step="2">
+                                <div class="step-dot"><i class="bi bi-slashes"></i></div>
+                                <div class="step-label">Extracting edge cases</div>
+                            </div>
+                            <div class="col load-step" data-step="3">
+                                <div class="step-dot"><i class="bi bi-grid-3x3-gap"></i></div>
+                                <div class="step-label">Synthesizing test matrix</div>
+                            </div>
+                        </div>
+                        <div id="loaderStatus" class="loader-status">Parsing user stories&hellip;</div>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div id="emptyState" class="text-center py-5">
+                        <div class="mx-auto mb-3 d-grid" style="place-items:center;">
+                            <i class="bi bi-clipboard2-check" style="font-size: 2.6rem; color: var(--tcg-accent); opacity:.75;"></i>
+                        </div>
+                        <div class="fw-bold mb-1">No test suite yet</div>
+                        <div style="font-size:.85rem; color: var(--tcg-muted);">
+                            Paste a requirement above and click <strong>Generate Test Cases</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Matrix table -->
+                    <div id="tableWrap" class="matrix-wrap d-none">
+                        <table class="matrix-table table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 96px;">Test ID</th>
+                                    <th style="width: 20%;">Scenario Title</th>
+                                    <th style="width: 22%;">Description / Pre-requisites</th>
+                                    <th style="width: 22%;">Test Steps</th>
+                                    <th style="width: 120px;">Test Type</th>
+                                    <th>Expected Result</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent runs -->
+            <div class="tcg-card mt-4">
+                <div class="d-flex justify-content-between align-items-center px-4 py-3"
+                    style="border-bottom: 1px solid var(--tcg-border);">
+                    <div class="fw-bold">
+                        <i class="bi bi-clock-history me-2" style="color: var(--tcg-violet);"></i>Recent Runs
+                        <span id="historyCount" class="meta-chip ms-1">0 saved</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button id="refreshBtn" type="button" class="btn btn-ghost btn-sm"
+                            title="Refresh recent runs" aria-label="Refresh recent runs">
+                            <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Refresh
+                        </button>
+                        <button id="clearHistoryBtn" type="button" class="btn btn-ghost btn-sm btn-clear"
+                            title="Clear all saved runs" aria-label="Clear history" disabled>
+                            <i id="clearHistoryIcon" class="bi bi-trash3 me-1" aria-hidden="true"></i>Clear History
+                        </button>
+                    </div>
+                </div>
+                <div id="historyList"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-3 mt-5">
+        <div class="container d-flex flex-wrap justify-content-between gap-2" style="font-size:.8rem; color: var(--tcg-muted);">
+            <span>Mini-project &middot; Case Study on AI-Based Test Case Generator</span>
+            <span>Flask &middot; SQLite &middot; Optional OpenAI / Hugging Face</span>
+        </div>
+    </footer>
+
+    <noscript>
+        <div class="container my-3">
+            <div class="alert tcg-alert mb-0">
+                <i class="bi bi-exclamation-triangle me-1"></i> JavaScript is required to generate test cases from this page.
+            </div>
+        </div>
+    </noscript>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    (function () {
+        "use strict";
+
+        // ------------------------------------------------------------------
+        // Sample requirements + loader copy
+        // ------------------------------------------------------------------
+        var EXAMPLES = {
+            login:
+                "As a registered user, I want to log in with my email and password so that I can access my account.\n\n" +
+                "Acceptance Criteria:\n" +
+                "1. Email must be a valid email address.\n" +
+                "2. Password must be at least 8 characters.\n" +
+                "3. An error message must be shown for invalid credentials.\n" +
+                "4. The account must lock after 5 consecutive failed login attempts.",
+            registration:
+                "As a new customer, I want to register with my email and password so that I can place orders.\n\n" +
+                "Acceptance Criteria:\n" +
+                "1. Email must be unique and valid.\n" +
+                "2. Password must be between 8 and 20 characters.\n" +
+                "3. The user must accept the terms and conditions.",
+            upload:
+                "As a user, I want to upload a profile image so that my account looks personal.\n\n" +
+                "Acceptance Criteria:\n" +
+                "1. Only PDF, JPG and PNG files are allowed.\n" +
+                "2. The maximum file size is 2 MB.\n" +
+                "3. Empty files must be rejected.",
+            payment:
+                "As a customer, I want to pay for my order online so that it ships quickly.\n\n" +
+                "Acceptance Criteria:\n" +
+                "1. Valid cards are accepted and produce a receipt.\n" +
+                "2. A single order total must not exceed 5000.\n" +
+                "3. Declined cards show an error and preserve the cart."
+        };
+
+        var STEP_MESSAGES = [
+            "Parsing user stories\u2026",
+            "Identifying scenarios\u2026",
+            "Extracting edge cases\u2026",
+            "Synthesizing test matrix\u2026"
+        ];
+
+        // ------------------------------------------------------------------
+        // Element handles
+        // ------------------------------------------------------------------
+        var els = {
+            html: document.documentElement,
+            themeToggle: document.getElementById("themeToggle"),
+            enginePill: document.getElementById("enginePill"),
+            engineLabel: document.getElementById("engineLabel"),
+            form: document.getElementById("generate-form"),
+            requirement: document.getElementById("requirement"),
+            charCount: document.getElementById("charCount"),
+            generateBtn: document.getElementById("generateBtn"),
+            generateSpinner: document.getElementById("generateSpinner"),
+            generateIcon: document.getElementById("generateIcon"),
+            generateLabel: document.getElementById("generateLabel"),
+            clearBtn: document.getElementById("clearBtn"),
+            alertArea: document.getElementById("alertArea"),
+            resultMeta: document.getElementById("resultMeta"),
+            loadingBlock: document.getElementById("loadingBlock"),
+            emptyState: document.getElementById("emptyState"),
+            tableWrap: document.getElementById("tableWrap"),
+            tableBody: document.getElementById("tableBody"),
+            loaderBar: document.getElementById("loaderBar"),
+            loaderStatus: document.getElementById("loaderStatus"),
+            loaderSteps: Array.prototype.slice.call(document.querySelectorAll(".load-step")),
+            metricTotal: document.getElementById("metricTotal"),
+            metricTotalSub: document.getElementById("metricTotalSub"),
+            metricPos: document.getElementById("metricPos"),
+            metricNeg: document.getElementById("metricNeg"),
+            boundaryNote: document.getElementById("metricBoundaryNote"),
+            barPos: document.getElementById("barPos"),
+            barNeg: document.getElementById("barNeg"),
+            metricSaved: document.getElementById("metricSaved"),
+            metricSavedSub: document.getElementById("metricSavedSub"),
+            copyBtn: document.getElementById("copyBtn"),
+            copyIcon: document.getElementById("copyIcon"),
+            copyLabel: document.getElementById("copyLabel"),
+            exportCsvBtn: document.getElementById("exportCsvBtn"),
+            exportJsonBtn: document.getElementById("exportJsonBtn"),
+            resultsSection: document.getElementById("results-section"),
+            historyList: document.getElementById("historyList"),
+            historyCount: document.getElementById("historyCount"),
+            refreshBtn: document.getElementById("refreshBtn"),
+            clearHistoryBtn: document.getElementById("clearHistoryBtn"),
+            clearHistoryIcon: document.getElementById("clearHistoryIcon")
+        };
+
+        var currentSuite = null;
+        var currentRunId = null;
+        var stepTimer = null;
+        var historyRunCount = 0;
+
+        // ------------------------------------------------------------------
+        // Init
+        // ------------------------------------------------------------------
+        function init() {
+            bindTheme();
+            els.form.addEventListener("submit", handleGenerate);
+            els.requirement.addEventListener("input", onRequirementInput);
+            els.clearBtn.addEventListener("click", resetUI);
+            els.refreshBtn.addEventListener("click", refreshHistory);
+            els.clearHistoryBtn.addEventListener("click", clearHistory);
+            els.historyList.addEventListener("click", handleHistoryClick);
+            els.copyBtn.addEventListener("click", copySuite);
+            els.tableBody.addEventListener("click", handleRowToggle);
+
+            document.querySelectorAll("[data-example]").forEach(function (chip) {
+                chip.addEventListener("click", function () {
+                    els.requirement.value = EXAMPLES[chip.dataset.example] || "";
+                    onRequirementInput();
+                    els.requirement.focus();
+                });
+            });
+
+            onRequirementInput();
+            loadHistory();
+        }
+
+        // ------------------------------------------------------------------
+        // Theme
+        // ------------------------------------------------------------------
+        function bindTheme() {
+            var saved = null;
+            try { saved = localStorage.getItem("tcg-theme"); } catch (e) { /* storage unavailable */ }
+            if (saved === "light" || saved === "dark") {
+                els.html.setAttribute("data-bs-theme", saved);
+            }
+            renderThemeIcon();
+            els.themeToggle.addEventListener("click", toggleTheme);
+        }
+
+        function toggleTheme() {
+            var next = els.html.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+            els.html.setAttribute("data-bs-theme", next);
+            try { localStorage.setItem("tcg-theme", next); } catch (e) { /* ignore */ }
+            renderThemeIcon();
+        }
+
+        function renderThemeIcon() {
+            var dark = els.html.getAttribute("data-bs-theme") === "dark";
+            els.themeToggle.innerHTML = dark
+                ? '<i class="bi bi-sun"></i>'
+                : '<i class="bi bi-moon-stars"></i>';
+        }
+
+        // ------------------------------------------------------------------
+        // Input helpers
+        // ------------------------------------------------------------------
+        function onRequirementInput() {
+            updateCharCount();
+            autoGrowTextarea();
+        }
+
+        function updateCharCount() {
+            els.charCount.textContent = els.requirement.value.length.toLocaleString() + " / 12,000";
+        }
+
+        function autoGrowTextarea() {
+            els.requirement.style.height = "auto";
+            var height = Math.max(els.requirement.scrollHeight, 178);
+            els.requirement.style.height = Math.min(height, 330) + "px";
+        }
+
+        // ------------------------------------------------------------------
+        // Engine status pill
+        // ------------------------------------------------------------------
+        function setPill(state, label) {
+            els.enginePill.className = "status-pill state-" + state;
+            els.engineLabel.textContent = label;
+        }
+
+        // ------------------------------------------------------------------
+        // Multi-step loading simulation
+        // ------------------------------------------------------------------
+        function startStepSimulation() {
+            stopStepSimulation();
+            setStep(0);
+            var widths = ["14%", "40%", "70%", "92%"];
+            var index = 0;
+            els.loaderBar.style.width = widths[0];
+            stepTimer = window.setInterval(function () {
+                index = Math.min(index + 1, STEP_MESSAGES.length - 1);
+                setStep(index);
+                els.loaderBar.style.width = widths[index];
+            }, 520);
+        }
+
+        function setStep(activeIndex) {
+            els.loaderSteps.forEach(function (stepEl, i) {
+                stepEl.classList.toggle("is-active", i === activeIndex);
+                stepEl.classList.toggle("is-done", i < activeIndex);
+            });
+            els.loaderStatus.textContent = STEP_MESSAGES[activeIndex];
+        }
+
+        function finishStepSimulation() {
+            stopStepSimulation();
+            els.loaderSteps.forEach(function (stepEl) {
+                stepEl.classList.remove("is-active");
+                stepEl.classList.add("is-done");
+            });
+            els.loaderStatus.textContent = "Finalizing report\u2026";
+            els.loaderBar.style.width = "100%";
+        }
+
+        function stopStepSimulation() {
+            if (stepTimer) {
+                window.clearInterval(stepTimer);
+                stepTimer = null;
+            }
+        }
+
+        function wait(ms) {
+            return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
+        }
+
+        // ------------------------------------------------------------------
+        // Generation flow
+        // ------------------------------------------------------------------
+        async function handleGenerate(event) {
+            event.preventDefault();
+
+            var requirement = els.requirement.value.trim();
+            if (!requirement) {
+                setAlert("Paste a requirement before generating.", "warning");
+                els.requirement.focus();
+                return;
+            }
+
+            hideAlert();
+            setLoading(true);
+            setPill("busy", "AI Engine: Generating\u2026");
+            setResultVisibility("loading");
+            startStepSimulation();
+
+            try {
+                var response = await fetch("/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ requirement: requirement })
+                });
+                var data = await response.json().catch(function () { return null; });
+
+                if (!response.ok) {
+                    throw new Error((data && data.error) || "Request failed with status " + response.status + ".");
+                }
+
+                var payload = data;
+                var engineNote = payload.fallback_reason || null;
+
+                finishStepSimulation();
+                await wait(420);
+
+                renderResult(payload);
+                loadHistory();
+
+                if (engineNote) {
+                    setAlert(engineNote, "info");
+                }
+            } catch (error) {
+                stopStepSimulation();
+                setPill("error", "AI Engine: Error");
+                setAlert(error.message || "Network error. Is the Flask server running?", "danger");
+                if (currentRunId) {
+                    setResultVisibility("table");
+                } else {
+                    setResultVisibility("empty");
+                }
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function setLoading(loading) {
+            els.generateBtn.disabled = loading;
+            els.generateSpinner.classList.toggle("d-none", !loading);
+            els.generateIcon.classList.toggle("d-none", loading);
+            els.generateLabel.textContent = loading ? "Generating\u2026" : "Generate Test Cases";
+        }
+
+        function setResultVisibility(state) {
+            els.loadingBlock.classList.toggle("d-none", state !== "loading");
+            els.emptyState.classList.toggle("d-none", state !== "empty");
+            els.tableWrap.classList.toggle("d-none", state !== "table");
+        }
+
+        // ------------------------------------------------------------------
+        // Renderers
+        // ------------------------------------------------------------------
+        function renderResult(data) {
+            currentSuite = data;
+            currentRunId = data.run_id || null;
+
+            setPill(data.offline ? "offline" : "ready", "AI Engine: " + engineName(data));
+            setResultVisibility("table");
+            hideAlert();
+
+            renderMetrics(data.metrics || {}, data.generation_ms);
+            renderMeta(data);
+            renderTable(data.test_cases || []);
+            enableExports(data.export_urls);
+            els.copyBtn.disabled = false;
+        }
+
+        function engineName(data) {
+            if (data.offline) return "Offline Mode";
+            var raw = String(data.provider || "").toLowerCase();
+            if (raw === "openai") return "Online (OpenAI)";
+            if (raw === "huggingface") return "Online (Hugging Face)";
+            return "Online";
+        }
+
+        function renderMetrics(metrics, generationMs) {
+            var total = metrics.total || 0;
+            var pos = metrics.positive || 0;
+            var neg = metrics.negative || 0;
+            var bnd = metrics.boundary || 0;
+
+            els.metricTotal.textContent = total;
+            els.metricTotalSub.textContent =
+                pos + " positive \u00b7 " + neg + " negative \u00b7 " + bnd + " boundary";
+
+            els.metricPos.textContent = pos;
+            els.metricNeg.textContent = neg;
+            els.boundaryNote.textContent = bnd + " boundary cases included.";
+
+            var denom = pos + neg;
+            els.barPos.style.width = denom ? Math.round(pos / denom * 100) + "%" : "0%";
+            els.barNeg.style.width = denom ? Math.round(neg / denom * 100) + "%" : "0%";
+
+            var minutes = Number(metrics.estimated_minutes_saved) || 0;
+            els.metricSaved.textContent = minutes >= 60
+                ? (minutes / 60).toFixed(1) + " Hours Saved"
+                : Math.round(minutes) + " Minutes Saved";
+            els.metricSavedSub.textContent =
+                "\u2248 " + minutes.toFixed(1) + " min saved \u00b7 "
+                + (metrics.manual_minutes_per_case || 6) + " min/manual case \u00b7 "
+                + "AI took " + formatMs(generationMs) + ".";
+        }
+
+        function renderMeta(data) {
+            var chips = [];
+            if (data.run_id !== undefined) chips.push('<span class="meta-chip"><i class="bi bi-hash"></i>Run #' + data.run_id + '</span>');
+            if (data.created_at) chips.push('<span class="meta-chip"><i class="bi bi-calendar3"></i>' + escapeHtml(formatDateTime(data.created_at)) + '</span>');
+            chips.push('<span class="meta-chip"><i class="bi bi-lightning-charge"></i>' + escapeHtml(formatMs(data.generation_ms)) + ' generation</span>');
+            chips.push('<span class="meta-chip"><i class="bi bi-diagram-3"></i>' + escapeHtml((data.test_cases || []).length) + ' cases extracted</span>');
+            els.resultMeta.innerHTML = chips.join("");
+            els.resultMeta.classList.remove("d-none");
+        }
+
+        function badgeClass(type) {
+            var map = { "Positive": "type-badge-positive", "Negative": "type-badge-negative", "Boundary": "type-badge-boundary" };
+            return map[type] || "type-badge-neutral";
+        }
+
+        function expandableDetails(testCase) {
+            var steps = (testCase.steps || []).map(function (step, i) {
+                return "<li>" + escapeHtml(step) + "</li>";
+            }).join("");
+
+            return (
+                '<tr class="detail-row d-none"><td colspan="6" class="p-0">'
+                + '<div class="detail-pane m-2 mb-3">'
+                + '<div class="row g-3">'
+                + '<div class="col-md-5">'
+                + '<h6><i class="bi bi-chat-left-text me-1"></i>Description / Pre-requisites</h6>'
+                + '<div style="font-size:.87rem;">' + escapeHtml(testCase.description || "\u2014") + '</div>'
+                + '</div>'
+                + '<div class="col-md-7">'
+                + '<h6><i class="bi bi-list-ol me-1"></i>Test Steps</h6>'
+                + '<ol class="steps-list">' + (steps || "<li>\u2014</li>") + '</ol>'
+                + '</div>'
+                + '</div>'
+                + '</div></td></tr>'
+            );
+        }
+
+        function renderTable(cases) {
+            els.tableBody.innerHTML = cases.map(function (tc, index) {
+                var stepsInline = (tc.steps || []).map(function (step, i) {
+                    return (i + 1) + ". " + step;
+                }).join("\n");
+
+                return (
+                    '<tr class="matrix-row" role="button" aria-expanded="false" title="Click to expand steps">'
+                    + '<td class="case-id">' + escapeHtml(tc.id || "TC_" + String(index + 1).padStart(3, "0")) + '</td>'
+                    + '<td class="fw-semibold">'
+                    + escapeHtml(tc.title || "Untitled scenario")
+                    + ' <i class="bi bi-chevron-down chev ms-1" style="font-size:.72rem;"></i></td>'
+                    + '<td><div class="cell-clamp text-muted-tcg" style="font-size:.83rem;" title="'
+                    + escapeHtml(tc.description || "") + '">' + escapeHtml(tc.description || "\u2014") + '</div></td>'
+                    + '<td><div class="cell-clamp" style="font-size:.83rem; white-space:pre-line;" title="'
+                    + escapeHtml(stepsInline) + '">' + escapeHtml(stepsInline || "\u2014") + '</div></td>'
+                    + '<td><span class="type-badge ' + badgeClass(tc.type) + '">' + escapeHtml(tc.type || "Unknown") + '</span></td>'
+                    + '<td><div class="cell-clamp" style="font-size:.83rem;" title="'
+                    + escapeHtml(tc.expected_result || "") + '">' + escapeHtml(tc.expected_result || "\u2014") + '</div></td>'
+                    + '</tr>'
+                    + expandableDetails(tc)
+                );
+            }).join("");
+
+            els.tableBody.classList.remove("animate-in");
+            void els.tableBody.offsetWidth; /* restart CSS animation */
+            els.tableBody.classList.add("animate-in");
+            window.setTimeout(function () { els.tableBody.classList.remove("animate-in"); }, 700);
+        }
+
+        function handleRowToggle(event) {
+            var row = event.target.closest("tr.matrix-row");
+            if (!row) return;
+            var detail = row.nextElementSibling;
+            var open = row.classList.toggle("is-open");
+            row.setAttribute("aria-expanded", open ? "true" : "false");
+            if (detail) detail.classList.toggle("d-none", !open);
+        }
+
+        function enableExports(urls) {
+            els.exportCsvBtn.classList.remove("disabled");
+            els.exportJsonBtn.classList.remove("disabled");
+            els.exportCsvBtn.setAttribute("href", (urls && urls.csv) || "#");
+            els.exportJsonBtn.setAttribute("href", (urls && urls.json) || "#");
+        }
+
+        function disableExports() {
+            els.exportCsvBtn.classList.add("disabled");
+            els.exportJsonBtn.classList.add("disabled");
+            els.exportCsvBtn.setAttribute("href", "#");
+            els.exportJsonBtn.setAttribute("href", "#");
+        }
+
+        // ------------------------------------------------------------------
+        // Copy to clipboard
+        // ------------------------------------------------------------------
+        async function copySuite() {
+            if (!currentSuite) return;
+            try {
+                await navigator.clipboard.writeText(buildPlainText(currentSuite));
+                flashCopy(true);
+            } catch (error) {
+                flashCopy(fallbackCopy(buildPlainText(currentSuite)));
+            }
+        }
+
+        function fallbackCopy(text) {
+            var scratch = document.createElement("textarea");
+            scratch.value = text;
+            scratch.setAttribute("readonly", "");
+            scratch.style.position = "fixed";
+            scratch.style.opacity = "0";
+            document.body.appendChild(scratch);
+            scratch.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            document.body.removeChild(scratch);
+            return ok;
+        }
+
+        function buildPlainText(suite) {
+            var lines = [];
+            lines.push("AI-Based Test Case Generator - Run #" + (suite.run_id || "n/a"));
+            lines.push("Requirement: " + String(suite.requirement || "").replace(/\s+/g, " ").slice(0, 300));
+            lines.push("Generated: " + (suite.created_at ? formatDateTime(suite.created_at) : "n/a"));
+            lines.push("==================================================");
+            (suite.test_cases || []).forEach(function (tc) {
+                lines.push("");
+                lines.push(tc.id + " | " + (tc.type || "Unknown") + " | " + (tc.title || ""));
+                lines.push("Pre-requisites: " + (tc.description || "\u2014"));
+                lines.push("Steps:");
+                (tc.steps || []).forEach(function (step, i) {
+                    lines.push("  " + (i + 1) + ". " + step);
+                });
+                lines.push("Expected: " + (tc.expected_result || "\u2014"));
+            });
+            return lines.join("\n");
+        }
+
+        function flashCopy(success) {
+            var originalIcon = els.copyIcon.className;
+            var originalLabel = els.copyLabel.textContent;
+            els.copyIcon.className = success ? "bi bi-check2 me-1" : "bi bi-x me-1";
+            els.copyLabel.textContent = success ? "Copied!" : "Copy failed";
+            window.setTimeout(function () {
+                els.copyIcon.className = originalIcon;
+                els.copyLabel.textContent = originalLabel;
+            }, 1600);
+        }
+
+        // ------------------------------------------------------------------
+        // Reset / empty dashboard
+        // ------------------------------------------------------------------
+        function resetUI() {
+            els.requirement.value = "";
+            onRequirementInput();
+            els.requirement.focus();
+
+            currentSuite = null;
+            currentRunId = null;
+            stopStepSimulation();
+
+            els.metricTotal.textContent = "0";
+            els.metricTotalSub.textContent = "Generate a suite to populate.";
+            els.metricPos.textContent = "0";
+            els.metricNeg.textContent = "0";
+            els.boundaryNote.textContent = "0 boundary cases included.";
+            els.barPos.style.width = "0%";
+            els.barNeg.style.width = "0%";
+            els.metricSaved.innerHTML = "&mdash;";
+            els.metricSavedSub.textContent =
+                "Assumes 6 manual minutes per case (configurable).";
+
+            setPill("ready", "AI Engine: Ready");
+            els.resultMeta.classList.add("d-none");
+            disableExports();
+            els.copyBtn.disabled = true;
+            setResultVisibility("empty");
+            hideAlert();
+        }
+
+        // ------------------------------------------------------------------
+        // Alerts
+        // ------------------------------------------------------------------
+        function setAlert(message, kind) {
+            var icons = {
+                danger: "bi-exclamation-octagon",
+                warning: "bi-exclamation-triangle",
+                info: "bi-info-circle",
+                success: "bi-check-circle"
+            };
+            var icon = icons[kind] || "bi-info-circle";
+            els.alertArea.innerHTML =
+                '<div class="alert tcg-alert alert-' + escapeHtml(kind || "info")
+                + ' d-flex align-items-start gap-2 mb-0" role="alert">'
+                + '<i class="bi ' + icon + ' me-1"></i><div>' + escapeHtml(message) + '</div></div>';
+        }
+
+        function hideAlert() {
+            els.alertArea.innerHTML = "";
+        }
+
+        // ------------------------------------------------------------------
+        // History
+        // ------------------------------------------------------------------
+        async function loadHistory() {
+            try {
+                /* Cache-buster + no-store keep Refresh instant and truthful. */
+                var response = await fetch("/api/history?limit=6&_=" + Date.now(), {
+                    cache: "no-store"
+                });
+                if (!response.ok) return;
+                var payload = await response.json();
+                renderHistory(payload.runs || []);
+            } catch (error) {
+                /* history is decorative; silent failures keep the page stable */
+            }
+        }
+
+        async function refreshHistory() {
+            /* Guard against double-clicks while a reload is already running. */
+            if (els.refreshBtn.classList.contains("loading")) return;
+            els.refreshBtn.classList.add("loading");
+            syncHistoryButtons();
+            try {
+                await loadHistory();
+                flashHistoryUpdated();
+            } finally {
+                els.refreshBtn.classList.remove("loading");
+                syncHistoryButtons();
+            }
+        }
+
+        async function clearHistory() {
+            if (els.clearHistoryBtn.disabled || els.clearHistoryBtn.classList.contains("loading")) {
+                return;
+            }
+            if (!window.confirm("Clear all saved test suites? This cannot be undone.")) {
+                return;
+            }
+
+            els.clearHistoryBtn.classList.add("loading");
+            setClearIcon(true);
+            syncHistoryButtons();
+            try {
+                var response = await fetch("/clear-history", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    cache: "no-store"
+                });
+                var data = await response.json().catch(function () { return null; });
+                if (!response.ok) {
+                    throw new Error((data && data.error) || "Could not clear history.");
+                }
+
+                renderHistory([]);
+
+                if (currentRunId !== null) {
+                    currentRunId = null;
+                    disableExports();
+                    setAlert(
+                        "History cleared. The displayed matrix is no longer saved; generate a new suite before exporting.",
+                        "info"
+                    );
+                }
+            } catch (error) {
+                window.alert(error.message || "Could not clear history.");
+            } finally {
+                els.clearHistoryBtn.classList.remove("loading");
+                setClearIcon(false);
+                syncHistoryButtons();
+            }
+        }
+
+        function setClearIcon(loading) {
+            if (!els.clearHistoryIcon) return;
+            els.clearHistoryIcon.className =
+                (loading ? "bi bi-arrow-repeat" : "bi bi-trash3") + " me-1";
+        }
+
+        function syncHistoryButtons() {
+            var busy = els.refreshBtn.classList.contains("loading")
+                || els.clearHistoryBtn.classList.contains("loading");
+            els.refreshBtn.disabled = busy;
+            els.clearHistoryBtn.disabled = busy || historyRunCount <= 0;
+        }
+
+        function flashHistoryUpdated() {
+            var chip = els.historyCount;
+            if (!chip || chip.classList.contains("chip-flash")) return;
+            chip.classList.add("chip-flash");
+            window.setTimeout(function () { chip.classList.remove("chip-flash"); }, 1100);
+        }
+
+        function renderHistory(runs) {
+            historyRunCount = runs.length;
+            els.historyCount.textContent = runs.length + " saved";
+            syncHistoryButtons();
+            if (!runs.length) {
+                els.historyList.innerHTML =
+                    '<div class="history-item"><span style="font-size:.84rem; color: var(--tcg-muted);">'
+                    + "No saved runs yet. Generate a suite to see it here.</span></div>";
+                return;
+            }
+
+            els.historyList.innerHTML = runs.map(function (run) {
+                var metrics = run.metrics || {};
+                var counts = (metrics.total || 0) + " cases \u00b7 "
+                    + (metrics.positive || 0) + "P \u00b7 "
+                    + (metrics.negative || 0) + "N \u00b7 "
+                    + (metrics.boundary || 0) + "B";
+                var csvUrl = (run.export_urls && run.export_urls.csv) || "#";
+                var jsonUrl = (run.export_urls && run.export_urls.json) || "#";
+
+                return (
+                    '<div class="history-item">'
+                    + '<div style="min-width:0;">'
+                    + '<div class="fw-semibold text-truncate" style="font-size:.88rem;" title="'
+                    + escapeHtml(run.requirement_preview || "") + '">'
+                    + '#' + run.id + ' \u00b7 ' + escapeHtml(run.requirement_preview || "") + '</div>'
+                    + '<div style="font-size:.75rem; color: var(--tcg-muted);">'
+                    + (run.created_at ? escapeHtml(formatDateTime(run.created_at)) + ' \u00b7 ' : "")
+                    + escapeHtml(counts) + '</div>'
+                    + '</div>'
+                    + '<div class="btn-group btn-group-sm" role="group">'
+                    + '<button type="button" class="btn btn-ghost btn-sm" data-run-id="' + run.id + '">Load</button>'
+                    + '<a class="btn btn-ghost btn-sm" href="' + csvUrl + '" title="Export CSV" aria-label="Export CSV"><i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>CSV</a>'
+                    + '<a class="btn btn-ghost btn-sm" href="' + jsonUrl + '" title="Export JSON" aria-label="Export JSON"><i class="bi bi-filetype-json me-1" aria-hidden="true"></i>JSON</a>'
+                    + '</div>'
+                    + '</div>'
+                );
+            }).join("");
+        }
+
+        function handleHistoryClick(event) {
+            var button = event.target.closest("[data-run-id]");
+            if (!button) return;
+            loadRun(button.dataset.runId);
+        }
+
+        async function loadRun(runId) {
+            hideAlert();
+            setPill("busy", "AI Engine: Loading run\u2026");
+            try {
+                var response = await fetch("/api/runs/" + encodeURIComponent(runId));
+                var data = await response.json().catch(function () { return null; });
+                if (!response.ok) {
+                    throw new Error((data && data.error) || "Could not load run #" + runId + ".");
+                }
+                renderResult(data);
+                els.resultsSection.scrollIntoView({ behavior: "smooth" });
+            } catch (error) {
+                setPill(currentSuite && currentSuite.offline ? "offline" : "ready",
+                    currentSuite ? "AI Engine: " + engineName(currentSuite) : "AI Engine: Ready");
+                setAlert(error.message || "Could not load this run.", "danger");
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Small helpers
+        // ------------------------------------------------------------------
+        function escapeHtml(value) {
+            var div = document.createElement("div");
+            div.textContent = value == null ? "" : String(value);
+            return div.innerHTML;
+        }
+
+        function formatMs(milliseconds) {
+            var value = Number(milliseconds) || 0;
+            return value >= 1000 ? (value / 1000).toFixed(2) + " s" : value + " ms";
+        }
+
+        function formatDateTime(value) {
+            var date = new Date(value);
+            return isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+        }
+
+        document.addEventListener("DOMContentLoaded", init);
+    })();
+    </script>
+</body>
+</html>

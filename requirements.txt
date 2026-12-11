@@ -1,0 +1,8 @@
+# Core web framework used for the backend and HTML rendering
+Flask==3.1.0
+
+# HTTP client used for optional OpenAI / Hugging Face API calls
+requests==2.32.3
+
+# Loads API keys and settings from a local .env file (never commit .env)
+python-dotenv==1.0.1

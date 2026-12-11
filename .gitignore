@@ -1,0 +1,15 @@
+# Python bytecode / caches
+__pycache__/
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment / secrets
+.env
+
+# Node modules
+node_modules/
+
+# Build output
+dist/
